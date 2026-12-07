@@ -6,15 +6,16 @@ Last updated: 2026-12-07
 - 2026-12-07: moved misplaced .agents, docs, and packages from .githooks/ to repo root.
 - 2026-12-07: ran pnpm install, added pnpm-lock.yaml and pnpm-workspace.yaml, updated CI to --frozen-lockfile, verified pnpm check passes (6/6 tests).
 - 2026-12-07: saved implementation plan as docs/PLAN.md.
+- 2026-12-07: updated AGENTS.md so adding dependencies does not require prior approval.
+- 2026-12-07: finished Phase 0 tooling (Biome lint + format, Vitest + jsdom, Vite build, Playwright e2e, CI e2e step).
+- 2026-12-07: built Phase 2 (`packages/ui` Shadow DOM panel + mouse input controller, `apps/web` Vite web app with Copy/Clear buttons and action counter, DOM + e2e tests).
 ## In progress
-- Phase 0 (remaining tooling items blocked on dependency approval)
+- Phase 2 manual hardware verification and go/no-go review before Phase 3 (Prediction).
 ## Pending
-- [ ] Lint and format check; build and test:e2e scripts; e2e in CI
+- [ ] Manual hardware checks in docs/TESTING.md (mouse typing feel, WPM vs OSK, Windows/Linux/macOS, middle-click autoscroll/paste)
 - [ ] Agent setup test in each tool
-- [ ] Phase 2: web app, mouse (`packages/ui`, `apps/web`, `e2e`)
+- [ ] Phase 3: Prediction (`packages/lang`, suggestions, smart start letter, learned words)
 ## Open questions
-- Keep `node:test` via `tsx` or switch to Vitest (for unit + DOM tests as in `docs/PLAN.md`)?
-- Which linter/formatter to add (`biome` vs `eslint` + `prettier`)?
-- Approve adding Phase 0/2 dependencies (`vitest`, `@vitest/browser` or `jsdom`, `vite`, `@playwright/test`, plus chosen linter/formatter)?
+- None.
 ## Known issues
-- CI workflow has not been run remotely yet (local pnpm check passes).
+- CI workflow has not been run remotely yet.

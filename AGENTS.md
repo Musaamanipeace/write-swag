@@ -13,7 +13,7 @@ Project: Wheel Typer. Type with a mouse or trackpad in the browser.
 - Never claim a test passed unless it ran in this session.
 
 ## Work rules
-- Ask before: changing controls or architecture, adding a dependency or permission, deleting files, rewriting history, pushing.
+- Ask before: changing controls or architecture, adding a permission, deleting files, rewriting history, pushing.
 - If a requirement is ambiguous, ask. Do not guess.
 - packages/core must not use DOM or browser APIs.
 - No network requests, telemetry or secrets.

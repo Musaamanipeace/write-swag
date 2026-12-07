@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wheel Typer</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1>Wheel Typer</h1>
+        <p class="subtitle">Click the text box below, then type with your mouse wheel.</p>
+      </header>
+
+      <div class="meta">
+        <span>Mode: <strong id="mode-status">Inactive</strong></span>
+        <span>Actions: <strong id="action-count">0</strong></span>
+      </div>
+
+      <textarea
+        id="editor"
+        rows="8"
+        placeholder="Click here to turn on typing mode..."
+        aria-label="Text editor"
+      ></textarea>
+
+      <div class="toolbar">
+        <button id="copy-btn" type="button">Copy</button>
+        <button id="clear-btn" type="button">Clear</button>
+        <span id="copy-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <section class="legend" aria-label="Controls">
+        <h2>Mouse controls</h2>
+        <ul>
+          <li><strong>Scroll</strong>: Move through characters</li>
+          <li><strong>Press wheel / click letter tile</strong>: Type character</li>
+          <li><strong>Right click</strong>: Space</li>
+          <li><strong>Hold right + scroll</strong>: Change layer (abc, ABC, 123, symbols, emoji)</li>
+          <li><strong>Left click outside / Escape</strong>: Exit typing mode</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

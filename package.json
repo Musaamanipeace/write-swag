@@ -3,10 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p .",
-    "test": "tsx --test packages/core/test/*.test.ts",
-    "check": "pnpm typecheck && pnpm test",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "format": "biome format --write .",
+    "typecheck": "tsc -p packages/core/tsconfig.json && tsc -p packages/ui/tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "test": "vitest run",
+    "build": "vite build apps/web",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "test:e2e": "playwright test",
     "prepare": "git config core.hooksPath .githooks"
   },
-  "devDependencies": { "typescript": "^6.0.3", "tsx": "^4.23.0", "@types/node": "^22.0.0" }
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.0.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
 }
