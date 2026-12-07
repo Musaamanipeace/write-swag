@@ -1,0 +1,12 @@
+{
+  "name": "wheel-typer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "tsx --test packages/core/test/*.test.ts",
+    "check": "pnpm typecheck && pnpm test",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": { "typescript": "^6.0.3", "tsx": "^4.23.0", "@types/node": "^22.0.0" }
+}
