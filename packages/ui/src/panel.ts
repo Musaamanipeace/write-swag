@@ -1,4 +1,4 @@
-import { type Action, current, LAYERS, type State } from "@wheel-typer/core";
+import { type Action, current, reduce, type State } from "@wheel-typer/core";
 
 const STYLES = `
 :host {
@@ -46,6 +46,7 @@ const STYLES = `
   gap: 8px;
 }
 .tile {
+  padding: 0 8px;
   min-width: 42px;
   height: 44px;
   display: inline-flex;
@@ -90,8 +91,6 @@ const STYLES = `
 }
 `;
 
-const wrap = (n: number, size: number) => ((n % size) + size) % size;
-
 export interface WheelPanel {
   host: HTMLElement;
   render(state: State, active: boolean): void;
@@ -128,7 +127,7 @@ export function createWheelPanel(
   layerBadge.className = "layer";
   const hint = document.createElement("span");
   hint.textContent =
-    "Scroll: move · Wheel/Tile: type · Right: space · Hold right+Scroll: layer";
+    "Left: type · Right: space · Hold right+scroll: layer · Hold left+scroll: delete";
   top.append(layerBadge, hint);
 
   const wheel = document.createElement("div");
@@ -173,7 +172,10 @@ export function createWheelPanel(
     makeButton("Exit", "btn-exit", onExit),
   );
 
-  panel.append(top, wheel, actions);
+  const words = document.createElement("div");
+  words.className = "actions";
+
+  panel.append(top, words, wheel, actions);
   shadow.append(style, panel);
   container.append(host);
 
@@ -184,17 +186,22 @@ export function createWheelPanel(
       if (!active) return;
 
       layerBadge.textContent = state.layer;
-      const chars = LAYERS[state.layer];
-      const offsets = [-2, -1, 0, 1, 2];
-      offsets.forEach((offset, idx) => {
+      words.replaceChildren(
+        ...(state.words ?? []).map((word, i) => {
+          const chip = makeButton(word, "suggestion", () =>
+            onAction({ type: "accept", pick: i + 1 }),
+          );
+          if (state.pick === i + 1) chip.style.background = "#2563eb";
+          return chip;
+        }),
+      );
+      [-2, -1, 0, 1, 2].forEach((offset, idx) => {
         const btn = tileButtons[idx];
-        if (!btn) return;
-        if (offset === 0) {
-          btn.textContent = current(state);
-        } else {
-          const char = chars[wrap(state.index + offset, chars.length)] ?? "";
-          btn.textContent = char;
-        }
+        // Show exactly what scrolling would reach, including suggested words.
+        if (btn)
+          btn.textContent = current(
+            reduce(state, { type: "move", steps: offset }),
+          );
       });
     },
     destroy() {

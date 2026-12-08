@@ -14,6 +14,8 @@ import { createWheelPanel } from "./panel.ts";
 
 export interface MountOptions {
   container?: HTMLElement;
+  predict?: (before: string) => { words: string[]; start?: string | undefined };
+  onWord?: (word: string) => void;
   root?: Document;
   onStateChange?: (state: State, active: boolean, actionCount: number) => void;
 }
@@ -38,6 +40,21 @@ export function mountWheelTyper(
   let actionCount = 0;
   let rightDown = false;
   let rightScrolled = false;
+  let leftDown = false;
+  let leftScrolled = false;
+
+  const refresh = () => {
+    if (!options.predict || (state.layer !== "abc" && state.layer !== "ABC")) {
+      state = { ...state, words: [], pick: 0 };
+      return;
+    }
+    const { words, start } = options.predict(state.text.slice(0, state.cursor));
+    state = reduce(state, {
+      type: "suggest",
+      words,
+      ...(start ? { start } : {}),
+    });
+  };
 
   const notify = () => {
     const active = activeTarget !== null;
@@ -50,6 +67,8 @@ export function mountWheelTyper(
     activeTarget = null;
     rightDown = false;
     rightScrolled = false;
+    leftDown = false;
+    leftScrolled = false;
     notify();
   };
 
@@ -66,6 +85,14 @@ export function mountWheelTyper(
     state = next;
     if (next.text !== synced.text || next.cursor !== synced.cursor) {
       writeTarget(activeTarget, next.text, next.cursor);
+      const done = next.text
+        .slice(0, next.cursor)
+        .match(/([\p{L}']+)[ .,?!]+$/u)?.[1];
+      if (done && next.cursor > synced.cursor)
+        options.onWord?.(done.toLowerCase());
+      refresh();
+    } else if (action.type === "layer") {
+      refresh();
     }
     notify();
   };
@@ -76,8 +103,11 @@ export function mountWheelTyper(
     const { text, cursor } = readTarget(target);
     activeTarget = target;
     state = initialState(text, cursor);
+    refresh();
     rightDown = false;
     rightScrolled = false;
+    leftDown = false;
+    leftScrolled = false;
     notify();
   };
 
@@ -92,13 +122,16 @@ export function mountWheelTyper(
 
   const onMouseDown = (e: MouseEvent) => {
     if (e.button === 0) {
-      if (isEditableTarget(e.target)) {
-        // Defer slightly so the browser updates selectionStart on click.
+      if (activeTarget && e.target === activeTarget) {
+        // Keep the caret still: this click types, or starts a delete gesture.
+        e.preventDefault();
+        leftDown = true;
+        leftScrolled = false;
+      } else if (isEditableTarget(e.target)) {
+        // The first click only turns typing mode on.
         const target = e.target;
         queueMicrotask(() => activate(target));
-        return;
-      }
-      if (!isInsidePanelOrTarget(e.target)) {
+      } else if (!isInsidePanelOrTarget(e.target)) {
         exit();
       }
       return;
@@ -112,7 +145,7 @@ export function mountWheelTyper(
       return;
     }
 
-    if (e.button === 2) {
+    if (e.button === 2 && isInsidePanelOrTarget(e.target)) {
       e.preventDefault();
       rightDown = true;
       rightScrolled = false;
@@ -120,13 +153,14 @@ export function mountWheelTyper(
   };
 
   const onMouseUp = (e: MouseEvent) => {
-    if (!activeTarget || e.button !== 2) return;
-    e.preventDefault();
-    const shouldSpace = rightDown && !rightScrolled;
-    rightDown = false;
-    rightScrolled = false;
-    if (shouldSpace) {
-      dispatch({ type: "space" });
+    const inside = isInsidePanelOrTarget(e.target);
+    if (e.button === 0 && leftDown) {
+      leftDown = false;
+      if (!leftScrolled && inside) dispatch({ type: "select" });
+    } else if (e.button === 2 && rightDown) {
+      e.preventDefault();
+      rightDown = false;
+      if (!rightScrolled && inside) dispatch({ type: "space" });
     }
   };
 
@@ -138,7 +172,7 @@ export function mountWheelTyper(
   };
 
   const onContextMenu = (e: MouseEvent) => {
-    if (!activeTarget) return;
+    if (!activeTarget || !isInsidePanelOrTarget(e.target)) return;
     e.preventDefault();
   };
 
@@ -146,7 +180,10 @@ export function mountWheelTyper(
     if (!activeTarget || e.deltaY === 0) return;
     e.preventDefault();
     const steps = e.deltaY > 0 ? 1 : -1;
-    if (rightDown) {
+    if (leftDown) {
+      leftScrolled = true;
+      dispatch({ type: "delete" });
+    } else if (rightDown) {
       rightScrolled = true;
       dispatch({ type: "layer", steps });
     } else {

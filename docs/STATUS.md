@@ -1,6 +1,9 @@
 # Status
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 ## Done
+- 2026-12-08: swapped click mapping; wheel tiles show suggestions.
+- 2026-12-08: Phase 3 and 5 first version (packages/lang). Data sources: packages/lang/SOURCES.md.
+- 2026-12-08: new mouse controls (see DECISIONS.md).
 - 2026-12-07: repo files, agent rules, skills, hook, CI file.
 - 2026-12-07: core reducer and unit tests.
 - 2026-12-07: moved misplaced .agents, docs, and packages from .githooks/ to repo root.

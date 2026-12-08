@@ -46,3 +46,18 @@ test("delete removes a whole emoji and is safe at the start", () => {
   expect(reduce(initialState("ab", 0), { type: "delete" }).text).toBe("ab");
 });
 test("cursor is clamped", () => expect(initialState("ab", 9).cursor).toBe(2));
+
+test("one notch back accepts a suggestion; punctuation replaces its space", () => {
+  let s = reduce(initialState("Ha"), {
+    type: "suggest",
+    words: ["habari"],
+    start: "b",
+  });
+  s = reduce(reduce(s, { type: "move", steps: -1 }), { type: "select" });
+  expect(s.text).toBe("Habari ");
+  s = reduce(
+    { ...s, layer: "symbols", index: 0, words: [] },
+    { type: "select" },
+  );
+  expect(s.text).toBe("Habari. ");
+});

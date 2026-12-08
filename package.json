@@ -6,7 +6,7 @@
     "lint": "biome lint .",
     "format:check": "biome format .",
     "format": "biome format --write .",
-    "typecheck": "tsc -p packages/core/tsconfig.json && tsc -p packages/ui/tsconfig.json && tsc -p apps/web/tsconfig.json",
+    "typecheck": "tsc -p packages/core/tsconfig.json && tsc -p packages/lang/tsconfig.json && tsc -p packages/ui/tsconfig.json && tsc -p apps/web/tsconfig.json",
     "test": "vitest run",
     "build": "vite build apps/web",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",

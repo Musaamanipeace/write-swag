@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@wheel-typer/core": "workspace:*",
+    "@wheel-typer/lang": "workspace:*",
     "@wheel-typer/ui": "workspace:*"
   }
 }

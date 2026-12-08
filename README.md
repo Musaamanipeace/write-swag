@@ -4,8 +4,9 @@ Type with a mouse or trackpad in the browser. Currently at Phase 2: web app with
 
 ## Controls (Mouse)
 - **Scroll**: Move through characters
-- **Press wheel / click letter tile**: Type character
-- **Right click**: Space
+- **Left click in the box / press wheel / click letter tile**: Type character
+- **Right click in the box**: Space
+- **Hold left + scroll**: Delete
 - **Hold right + scroll**: Change layer (`abc`, `ABC`, `123`, `symbols`, `emoji`)
 - **Left click outside / Escape**: Exit typing mode
 

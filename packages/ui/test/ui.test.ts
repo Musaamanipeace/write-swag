@@ -64,43 +64,53 @@ test("middle click types current character and blocks autoscroll/paste", () => {
   expect(inputEvents).toBe(1);
 });
 
-test("right click inserts space and suppresses contextmenu", () => {
+const mouse = (type: string, button: number) => {
+  const event = new MouseEvent(type, {
+    button,
+    bubbles: true,
+    cancelable: true,
+  });
+  textarea.dispatchEvent(event);
+  return event;
+};
+const scroll = () =>
+  document.dispatchEvent(
+    new WheelEvent("wheel", { deltaY: 100, cancelable: true }),
+  );
+
+test("left click in the box types and keeps the caret", () => {
   textarea.focus();
-  const down = new MouseEvent("mousedown", {
-    button: 2,
-    bubbles: true,
-    cancelable: true,
-  });
-  const up = new MouseEvent("mouseup", {
-    button: 2,
-    bubbles: true,
-    cancelable: true,
-  });
-  const ctx = new MouseEvent("contextmenu", {
-    bubbles: true,
-    cancelable: true,
-  });
+  const down = mouse("mousedown", 0);
+  mouse("mouseup", 0);
+  expect(down.defaultPrevented).toBe(true);
+  expect(textarea.value).toBe("A");
+});
 
-  document.dispatchEvent(down);
-  document.dispatchEvent(ctx);
-  document.dispatchEvent(up);
-
+test("right click in the box is a space and suppresses contextmenu", () => {
+  textarea.focus();
+  mouse("mousedown", 2);
+  const ctx = mouse("contextmenu", 2);
+  mouse("mouseup", 2);
   expect(ctx.defaultPrevented).toBe(true);
   expect(textarea.value).toBe(" ");
 });
 
-test("hold right + scroll changes layer and inserts no space", () => {
+test("hold left + scroll deletes and adds no space", () => {
+  textarea.value = "abc";
+  textarea.setSelectionRange(3, 3);
   textarea.focus();
-  document.dispatchEvent(
-    new MouseEvent("mousedown", { button: 2, bubbles: true, cancelable: true }),
-  );
-  document.dispatchEvent(
-    new WheelEvent("wheel", { deltaY: 100, cancelable: true }),
-  );
-  document.dispatchEvent(
-    new MouseEvent("mouseup", { button: 2, bubbles: true, cancelable: true }),
-  );
+  mouse("mousedown", 0);
+  scroll();
+  scroll();
+  mouse("mouseup", 0);
+  expect(textarea.value).toBe("a");
+});
 
+test("hold right + scroll changes layer and types nothing", () => {
+  textarea.focus();
+  mouse("mousedown", 2);
+  scroll();
+  mouse("mouseup", 2);
   expect(controller.getState().layer).toBe("ABC");
   expect(textarea.value).toBe("");
 });

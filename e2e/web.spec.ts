@@ -5,7 +5,7 @@ test("types with mouse wheel, buttons, layers, and copies text", async ({
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
+  await page.goto("/?predict=off");
 
   const editor = page.locator("#editor");
   const modeStatus = page.locator("#mode-status");
@@ -33,11 +33,12 @@ test("types with mouse wheel, buttons, layers, and copies text", async ({
   await expect(editor).toHaveValue("Hi");
   await expect(editor).toBeFocused();
 
-  // Right click inserts space without opening context menu.
-  await page.mouse.click(100, 100, { button: "right" });
+  // Right click in the box inserts a space.
+  await editor.click({ button: "right" });
   await expect(editor).toHaveValue("Hi ");
 
   // Hold right + scroll twice to switch layer: abc -> ABC -> 123.
+  await editor.hover();
   await page.mouse.down({ button: "right" });
   await page.mouse.wheel(0, 100);
   await page.mouse.wheel(0, 100);
@@ -65,4 +66,22 @@ test("types with mouse wheel, buttons, layers, and copies text", async ({
   // Pressing Escape exits typing mode.
   await page.keyboard.press("Escape");
   await expect(modeStatus).toHaveText("Inactive");
+});
+
+test("picks a suggestion by scrolling back one notch", async ({ page }) => {
+  await page.goto("/");
+  const editor = page.locator("#editor");
+  await page.locator("#language").selectOption("sw");
+  await editor.click();
+  await page.mouse.wheel(0, 100);
+  await editor.click();
+  await editor.click();
+  const chip = page.locator('[data-testid="suggestion"]').first();
+  const word = (await chip.textContent()) ?? "";
+  const before = await editor.inputValue();
+  await page.mouse.wheel(0, -100);
+  await expect(page.locator('[data-testid="current-tile"]')).toHaveText(word);
+  await editor.click();
+  expect((await editor.inputValue()).toLowerCase()).toContain(`${word} `);
+  expect(await editor.inputValue()).not.toBe(before);
 });

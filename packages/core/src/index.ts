@@ -13,8 +13,14 @@ export interface State {
   cursor: number;
   layer: Layer;
   index: number;
+  start?: number;
+  pick?: number;
+  words?: string[];
+  autoSpaced?: number;
 }
 export type Action =
+  | { type: "suggest"; words: string[]; start?: string }
+  | { type: "accept"; pick: number }
   | { type: "move" | "layer"; steps: number }
   | { type: "select" | "space" | "newline" | "delete" };
 
@@ -33,7 +39,28 @@ function insert(s: State, value: string): State {
   return { ...s, text, cursor: s.cursor + value.length };
 }
 
+function accept(s: State, pick: number): State {
+  const word = s.words?.[pick - 1];
+  if (!word) return s;
+  const partial = s.text.slice(0, s.cursor).match(/[\p{L}']+$/u)?.[0] ?? "";
+  const from = s.cursor - partial.length;
+  const capital = partial
+    ? partial[0] !== partial[0]?.toLowerCase()
+    : startsSentence(s.text.slice(0, from));
+  const value = `${capital ? word.charAt(0).toUpperCase() + word.slice(1) : word} `;
+  const next = insert(
+    {
+      ...s,
+      text: s.text.slice(0, from) + s.text.slice(s.cursor),
+      cursor: from,
+    },
+    value,
+  );
+  return { ...next, pick: 0, words: [], autoSpaced: next.cursor };
+}
+
 export const current = (s: State): string => {
+  if (s.pick) return s.words?.[s.pick - 1] ?? "";
   const char = LAYERS[s.layer][s.index]!;
   return s.layer === "abc" && startsSentence(s.text.slice(0, s.cursor))
     ? char.toUpperCase()
@@ -42,16 +69,50 @@ export const current = (s: State): string => {
 
 export function reduce(s: State, a: Action): State {
   switch (a.type) {
-    case "move":
-      return { ...s, index: wrap(s.index + a.steps, LAYERS[s.layer].length) };
+    case "move": {
+      // The ring starts at the likeliest letter; suggestions sit just behind it.
+      const size = LAYERS[s.layer].length;
+      const start = s.start ?? 0;
+      const total = size + (s.words?.length ?? 0);
+      const here = s.pick ? total - s.pick : wrap(s.index - start, size);
+      const to = wrap(here + a.steps, total);
+      return to < size
+        ? { ...s, index: wrap(start + to, size), pick: 0 }
+        : { ...s, pick: total - to };
+    }
+    case "suggest": {
+      const found = a.start
+        ? LAYERS[s.layer].findIndex((c) => c.toLowerCase() === a.start)
+        : -1;
+      const index = found < 0 ? s.index : found;
+      return { ...s, words: a.words, index, start: index, pick: 0 };
+    }
+    case "accept":
+      return accept(s, a.pick);
     case "layer":
       return {
         ...s,
         layer: ORDER[wrap(ORDER.indexOf(s.layer) + a.steps, ORDER.length)]!,
         index: 0,
+        start: 0,
+        pick: 0,
       };
-    case "select":
-      return insert(s, current(s));
+    case "select": {
+      if (s.pick) return accept(s, s.pick);
+      const char = current(s);
+      // Punctuation right after a suggestion replaces its automatic space.
+      if (s.autoSpaced === s.cursor && /^[.,?!:;]$/.test(char)) {
+        return insert(
+          {
+            ...s,
+            text: s.text.slice(0, s.cursor - 1) + s.text.slice(s.cursor),
+            cursor: s.cursor - 1,
+          },
+          `${char} `,
+        );
+      }
+      return insert(s, char);
+    }
     case "space":
       return insert(s, " ");
     case "newline":

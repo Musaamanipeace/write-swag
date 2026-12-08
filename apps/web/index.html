@@ -25,6 +25,10 @@
       ></textarea>
 
       <div class="toolbar">
+        <select id="language" aria-label="Language">
+          <option value="en">English</option>
+          <option value="sw">Kiswahili</option>
+        </select>
         <button id="copy-btn" type="button">Copy</button>
         <button id="clear-btn" type="button">Clear</button>
         <span id="copy-status" role="status" aria-live="polite"></span>
@@ -34,8 +38,10 @@
         <h2>Mouse controls</h2>
         <ul>
           <li><strong>Scroll</strong>: Move through characters</li>
-          <li><strong>Press wheel / click letter tile</strong>: Type character</li>
-          <li><strong>Right click</strong>: Space</li>
+          <li><strong>Left click in the box / click letter tile</strong>: Type character</li>
+          <li><strong>Scroll back 1–3 from the start letter</strong>: Pick a suggestion</li>
+          <li><strong>Right click in the box</strong>: Space</li>
+          <li><strong>Hold left + scroll</strong>: Delete</li>
           <li><strong>Hold right + scroll</strong>: Change layer (abc, ABC, 123, symbols, emoji)</li>
           <li><strong>Left click outside / Escape</strong>: Exit typing mode</li>
         </ul>

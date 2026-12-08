@@ -20,8 +20,9 @@ A browser tool for typing with a mouse or trackpad: first a web app with its own
 | Action | Mouse | Trackpad |
 | --- | --- | --- |
 | Move through characters | Scroll | Two-finger swipe up/down |
-| Type character | Press wheel, or click the letter tile | Click or tap the letter tile |
-| Space | Right click | Two-finger click or tap |
+| Type character | Left click in the box, press wheel, or click the letter tile | Click or tap the letter tile |
+| Space | Right click in the box | To be decided in phase 4 |
+| Delete | Hold left + scroll, or panel button | Panel button |
 | Change layer (abc, ABC, 123, symbols, emoji) | Hold right + scroll | Two-finger swipe left/right |
 | Suggestion, delete, new line, language | Panel buttons | Panel buttons |
 | Exit | Left click outside the panel and text boxes | Same |
